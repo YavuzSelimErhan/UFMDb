@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "UFMDb",
+    "slug": "ufmdb-mobile",
+    "scheme": "ufmdb",
+    "version": "0.1.0",
+    "userInterfaceStyle": "dark",
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-font"
+    ]
+  }
+}
