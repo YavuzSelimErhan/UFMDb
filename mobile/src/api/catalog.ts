@@ -1,5 +1,5 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { apiOrigin } from "./api/apiOrigin";
+import { apiOrigin } from "@/api/client";
 
 export type Movie = {
   id: string;

@@ -9,7 +9,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { getGenres, Period, SearchFilters } from "./catalog";
+import { getGenres, Period, SearchFilters } from "@/api/catalog";
 import { colors, RequestState, styles } from "../ui";
 
 export function periodLabel(period?: Period) {

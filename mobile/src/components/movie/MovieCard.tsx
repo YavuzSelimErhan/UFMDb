@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { FlatList, Pressable, Text } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Movie } from "./catalog";
+import { Movie } from "@/api/catalog";
 import { Poster, colors, styles } from "../ui";
 
 export function openMovie(id: string) {

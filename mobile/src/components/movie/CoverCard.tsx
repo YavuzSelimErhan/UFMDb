@@ -6,7 +6,7 @@ import {
   StyleSheet,
 } from "react-native";
 import { router } from "expo-router";
-import { Collection, imageUrl } from "./catalog";
+import { Collection, imageUrl } from "@/api/catalog";
 import { colors, styles } from "../ui";
 export function CoverCard({
   title,

@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
-import { collectionDetail } from "../../../catalog";
-import { MovieGrid } from "../../../components/movie/MovieCard";
-import { RequestState } from "../../../components/ui";
+import { collectionDetail } from "@/api/catalog";
+import { MovieGrid } from "@/components/movie/MovieCard";
+import { RequestState } from "@/components/ui";
 
 export default function CollectionDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();

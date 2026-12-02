@@ -7,8 +7,8 @@ import {
   useQueryClient,
   useIsMutating,
 } from "@tanstack/react-query";
-import { Profile, profileQuery, setWatchlist } from "../../api/account";
-import { Movie } from "./catalog";
+import { Profile, profileQuery, setWatchlist } from "@/api/account";
+import { Movie } from "@/api/catalog";
 import { colors, RequestState } from "../ui";
 
 export function WatchlistButton({ movie }: { movie: Movie }) {

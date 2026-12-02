@@ -7,8 +7,8 @@ import {
   useMutation,
   useQueryClient,
 } from "@tanstack/react-query";
-import { Profile, profileQuery, saveMovieReview } from "../../api/account";
-import { movieReviews, Review } from "./catalog";
+import { Profile, profileQuery, saveMovieReview } from "@/api/account";
+import { movieReviews, Review } from "@/api/catalog";
 import { colors, RequestState, styles } from "../ui";
 
 function Button({

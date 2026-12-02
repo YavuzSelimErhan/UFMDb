@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { homeQuery } from "../../catalog";
-import { MovieGrid } from "../../components/movie/MovieCard";
-import { RequestState } from "../../components/ui";
+import { homeQuery } from "@/api/catalog";
+import { MovieGrid } from "@/components/movie/MovieCard";
+import { RequestState } from "@/components/ui";
 
 export default function Popular() {
   const feed = useQuery(homeQuery);

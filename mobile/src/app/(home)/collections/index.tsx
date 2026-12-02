@@ -1,8 +1,8 @@
 import { FlatList, Pressable, Text, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useCollections } from "../../../catalog";
-import { CollectionCard } from "../../../components/movie/CoverCard";
-import { styles, colors, RequestState } from "../../../components/ui";
+import { useCollections } from "@/api/catalog";
+import { CollectionCard } from "@/components/movie/CoverCard";
+import { styles, colors, RequestState } from "@/components/ui";
 
 export default function Collections() {
   const lists = useCollections();

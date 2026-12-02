@@ -7,9 +7,9 @@ import {
   useMutation,
 } from "@tanstack/react-query";
 import { FlatList, Pressable, Text, TextInput, View } from "react-native";
-import { changeArchive, profileQuery } from "../../api/account";
-import { searchMovies } from "../../catalog";
-import { colors, Poster, RequestState, styles } from "../../components/ui";
+import { changeArchive, profileQuery } from "@/api/account";
+import { searchMovies } from "@/api/catalog";
+import { colors, Poster, RequestState, styles } from "@/components/ui";
 export default function PickFavorite() {
   const { slot: raw } = useLocalSearchParams<{ slot: string }>();
   const slot = Number(raw);

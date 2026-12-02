@@ -10,9 +10,9 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { FilterPanel, periodLabel } from "../../components/search/FilterPanel";
-import { searchMovies, SearchFilters } from "../../catalog";
-import { colors, Poster, RequestState, styles } from "../../components/ui";
+import { FilterPanel, periodLabel } from "@/components/search/FilterPanel";
+import { searchMovies, SearchFilters } from "@/api/catalog";
+import { colors, Poster, RequestState, styles } from "@/components/ui";
 
 export default function Search() {
   const [input, setInput] = useState("");

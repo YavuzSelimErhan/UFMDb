@@ -6,9 +6,9 @@ import {
   watchedStatus,
   changeArchive,
   ArchiveChange,
-} from "../../api/account";
+} from "@/api/account";
 import { WatchlistButton } from "./WatchlistButton";
-import type { Movie } from "./catalog";
+import type { Movie } from "@/api/catalog";
 import { colors } from "../ui";
 function Action({
   label,

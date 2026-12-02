@@ -15,9 +15,9 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useCollections, homeQuery } from "../../api/catalog";
-import { CollectionCard, CoverCard } from "../../components/movie/CoverCard";
-import { MovieCard, openMovie } from "../../components/movie/MovieCard";
+import { useCollections, homeQuery } from "@/api/catalog";
+import { CollectionCard, CoverCard } from "@/components/movie/CoverCard";
+import { MovieCard, openMovie } from "@/components/movie/MovieCard";
 
 export default function Home() {
   const insets = useSafeAreaInsets();
