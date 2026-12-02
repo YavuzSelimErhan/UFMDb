@@ -1,11 +1,17 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using UFMDb.Application.Features.Auth;
 
 namespace UFMDb.API.Controllers;
 
-// Refresh token artık response body'sinde değil, sadece bu DTO ile access token dönülüyor.
+// Web: refresh token sadece HttpOnly cookie'de, gövdede dönmez.
 public record AuthResponseDto(Guid UserId, string UserName, string Email, string Role, string AccessToken);
+
+// Mobil: cookie yerine refresh token gövdede döner (X-Client-Platform: mobile başlığı ile).
+public record MobileAuthResponseDto(Guid UserId, string UserName, string Email, string Role, string AccessToken, string RefreshToken);
+
+public record RefreshRequest(string? RefreshToken);
 
 [ApiController]
 [Route("api/[controller]")]
@@ -15,6 +21,8 @@ public class AuthController : ControllerBase
     public AuthController(ISender mediator) => _mediator = mediator;
 
     private const string RefreshCookieName = "ufmdb_refresh";
+
+    private bool IsMobile => Request.Headers["X-Client-Platform"] == "mobile";
 
     private void SetRefreshCookie(string token)
     {
@@ -33,32 +41,45 @@ public class AuthController : ControllerBase
         Response.Cookies.Delete(RefreshCookieName, new CookieOptions { Path = "/" });
     }
 
-    [HttpPost("register")]
-    public async Task<ActionResult<AuthResponseDto>> Register(RegisterCommand command)
+    // Handler'ın dönüş tipine bağımlı olmasın diye alanlar tek tek alınıyor.
+    private IActionResult AuthOk(Guid userId, string userName, string email, string role,
+        string accessToken, string refreshToken)
     {
-        var result = await _mediator.Send(command);
-        SetRefreshCookie(result.RefreshToken);
-        return Ok(new AuthResponseDto(result.UserId, result.UserName, result.Email, result.Role, result.AccessToken));
+        if (IsMobile)
+            return Ok(new MobileAuthResponseDto(userId, userName, email, role, accessToken, refreshToken));
+
+        SetRefreshCookie(refreshToken);
+        return Ok(new AuthResponseDto(userId, userName, email, role, accessToken));
+    }
+
+    private string? ReadRefreshToken(RefreshRequest? body) =>
+        IsMobile ? body?.RefreshToken : Request.Cookies[RefreshCookieName];
+
+    [HttpPost("register")]
+    public async Task<IActionResult> Register(RegisterCommand command)
+    {
+        var r = await _mediator.Send(command);
+        return AuthOk(r.UserId, r.UserName, r.Email, r.Role, r.AccessToken, r.RefreshToken);
     }
 
     [HttpPost("login")]
-    public async Task<ActionResult<AuthResponseDto>> Login(LoginCommand command)
+    public async Task<IActionResult> Login(LoginCommand command)
     {
-        var result = await _mediator.Send(command);
-        SetRefreshCookie(result.RefreshToken);
-        return Ok(new AuthResponseDto(result.UserId, result.UserName, result.Email, result.Role, result.AccessToken));
+        var r = await _mediator.Send(command);
+        return AuthOk(r.UserId, r.UserName, r.Email, r.Role, r.AccessToken, r.RefreshToken);
     }
 
     [HttpPost("refresh")]
-    public async Task<ActionResult<AuthResponseDto>> Refresh()
+    public async Task<IActionResult> Refresh(
+        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] RefreshRequest? body)
     {
-        var cookieToken = Request.Cookies[RefreshCookieName];
-        if (string.IsNullOrEmpty(cookieToken))
+        var token = ReadRefreshToken(body);
+        if (string.IsNullOrEmpty(token))
             return Unauthorized();
 
-        var result = await _mediator.Send(new RefreshTokenCommand(cookieToken));
-        SetRefreshCookie(result.RefreshToken); // rotasyon: yeni refresh token cookie'ye yazılır
-        return Ok(new AuthResponseDto(result.UserId, result.UserName, result.Email, result.Role, result.AccessToken));
+        var r = await _mediator.Send(new RefreshTokenCommand(token));
+        // Rotasyon: web'de yeni token cookie'ye, mobilde gövdeye yazılır
+        return AuthOk(r.UserId, r.UserName, r.Email, r.Role, r.AccessToken, r.RefreshToken);
     }
 
     [HttpPost("forgot-password")]
@@ -76,13 +97,14 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("logout")]
-    public async Task<IActionResult> Logout()
+    public async Task<IActionResult> Logout(
+        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] RefreshRequest? body)
     {
-        var cookieToken = Request.Cookies[RefreshCookieName];
-        if (!string.IsNullOrEmpty(cookieToken))
-            await _mediator.Send(new LogoutCommand(cookieToken));
+        var token = ReadRefreshToken(body);
+        if (!string.IsNullOrEmpty(token))
+            await _mediator.Send(new LogoutCommand(token));
 
-        ClearRefreshCookie();
+        if (!IsMobile) ClearRefreshCookie();
         return NoContent();
     }
 }
